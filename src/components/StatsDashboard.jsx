@@ -1,9 +1,13 @@
 import React from 'react';
 import { getDashboardStats, formatStreak } from '../utils/dashboardStats';
+import { getLiveTasks } from '../utils/taskUtils';
 import './dashboard.css';
 
 export default function StatsDashboard({ tasks, streak, points, currentFilter, onSelectFilter }) {
-  const { total, active, completed, overdue, percent } = getDashboardStats(tasks);
+  // Archived tasks are out of every count.
+  const live = getLiveTasks(tasks);
+  const archivedCount = tasks.length - live.length;
+  const { total, active, completed, overdue, percent } = getDashboardStats(live);
   const streakInfo = formatStreak(streak);
 
   return (
@@ -76,6 +80,14 @@ export default function StatsDashboard({ tasks, streak, points, currentFilter, o
             <strong id="points-balance">{points || 0}</strong>
           </span>
         </span>
+        <button
+          type="button"
+          className={`archive-link ${currentFilter === 'archived' ? 'active-filter' : ''}`}
+          aria-pressed={currentFilter === 'archived'}
+          onClick={() => onSelectFilter(currentFilter === 'archived' ? 'active' : 'archived')}
+        >
+          Archived: <strong id="stat-archived">{archivedCount}</strong>
+        </button>
       </div>
 
       <div className="progress-container" aria-label="Task completion progress">
